@@ -904,6 +904,13 @@ function updatePrintCount(session) {
   const {selection, excluded} = session;
   const count = selection.size - excluded.size;
   byId("print-selection-count").textContent = `${count} of ${selection.size} selected`;
+  const toggleAll = byId("toggle-all-questions");
+  if (toggleAll) {
+    const label = count ? "Deselect all" : "Select all";
+    toggleAll.textContent = label;
+    toggleAll.title = label;
+    toggleAll.disabled = refreshingPreview || !selection.size;
+  }
   byId("print").hidden = !session.assembled && selected.size > 0;
   byId("print").disabled = !count || refreshingPreview;
   const add = byId("add-preview-questions");
@@ -1209,6 +1216,19 @@ byId("add-preview-questions")?.addEventListener("click", () => {
 });
 byId("back").addEventListener("click", backToDatabase);
 byId("include-title").addEventListener("change", updatePrintTitle);
+byId("toggle-all-questions")?.addEventListener("click", () => {
+  const session = worksheetSession;
+  if (!session || preparingPrint || refreshingPreview) return;
+  const include = session.excluded.size === session.selection.size;
+  session.excluded.clear();
+  if (!include) for (const id of session.selection.keys()) session.excluded.add(id);
+  for (const item of byId("print-questions").children) {
+    const checkbox = item.querySelector(".print-inclusion input");
+    if (checkbox) checkbox.checked = include;
+    item.classList.toggle("is-excluded", !include);
+  }
+  updatePrintCount(session);
+});
 byId("shuffle-questions")?.addEventListener("click", async () => {
   const session = worksheetSession;
   if (!session || refreshingPreview || preparingPrint || session.selection.size < 2) return;
