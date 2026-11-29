@@ -169,13 +169,13 @@ button:disabled { cursor: default; opacity: .5; }
 .answer-line { display: block; width: 8rem; height: 2rem; border-bottom: 1px solid #969696; }
 
 #print-view { width: min(100% - 2rem, 1100px); --ordering-width: 5.2rem; }
-.print-actions { display: flex; flex-direction: column; align-items: stretch; gap: .85rem; margin-bottom: .9rem; }
+.print-actions { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; margin-bottom: .75rem; }
 .preview-nav { gap: 1.15rem; }
 #preview-context { margin: 0; font-size: .83rem; font-style: italic; flex: 1; min-width: 0; }
-.preview-tools { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; align-items: center; column-gap: 1.1rem; min-height: 3rem; }
+.preview-tools { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; align-items: center; column-gap: 1.1rem; min-height: 0; }
 .preview-controls { gap: .65rem; }
 #preview-worksheet-slot { position: relative; align-self: stretch; }
-#preview-worksheet-slot .worksheet-bar { position: absolute; inset: 50% 0 auto auto; transform: translateY(-50%); width: max-content; max-width: 100%; box-shadow: 0 2px 8px #18222b14; }
+#preview-worksheet-slot .worksheet-bar { position: absolute; inset: 50% 0 auto auto; transform: translateY(-50%); width: max-content; max-width: 100%; padding-block: .28rem; box-shadow: 0 2px 8px #18222b14; }
 @media screen and (max-width: 1049px) {
   .preview-tools { grid-template-columns: minmax(0, 1fr); }
   #preview-worksheet-slot { position: static; height: 0; }
