@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAT Practice Question Bank Database</title>
-<link rel="stylesheet" href="./style.css?v=1.22">
-<script src="./app.js?v=1.22" defer></script>
+<link rel="stylesheet" href="./style.css?v=1.23">
+<script src="./app.js?v=1.23" defer></script>
 </head>
 <body>
-<small class="app-version">v1.22 <a href="https://github.com/TutoringClubGA/sat-question-bank">Link to repo</a></small>
+<small class="app-version">v1.23 <a href="https://github.com/TutoringClubGA/sat-question-bank">Link to repo</a></small>
 <main id="browser">
   <nav class="section-switcher" aria-label="SAT question bank">
     <button type="button" aria-controls="reading-writing" aria-pressed="true">Reading &amp; Writing</button>
@@ -45,13 +45,13 @@
       </table>
     </section>
   </div>
+  <span id="worksheet-included-description" hidden>Included in worksheet</span>
+</main>
   <div id="worksheet-bar" class="toolbar worksheet-bar" hidden>
     <span id="selection-count" aria-live="polite"></span>
     <button id="clear" class="quiet">Clear</button>
-    <button id="worksheet" class="primary">Print worksheet</button>
+    <button id="worksheet" class="primary">Preview worksheet</button>
   </div>
-  <span id="worksheet-included-description" hidden>Included in worksheet</span>
-</main>
 <section id="picker" popover="auto" aria-labelledby="picker-title" tabindex="-1">
   <div class="picker-heading">
     <div><h2 id="picker-title"></h2><p id="picker-context" class="meta"></p></div>
@@ -99,15 +99,17 @@
   </div>
 </section>
 <main id="print-view" hidden>
+  <p id="preview-context" class="meta"></p>
   <div class="print-actions">
     <div class="toolbar">
       <button id="back">Back to database</button>
       <button id="switch-print">Switch to answer key</button>
-      <label class="title-option"><input id="include-title" type="checkbox"> Include title</label>
       <button id="shuffle-questions" type="button">Shuffle questions</button>
+      <label class="title-option"><input id="include-title" type="checkbox"> Include title</label>
     </div>
     <div class="toolbar">
       <span id="print-selection-count" class="meta" role="status"></span>
+      <button id="add-preview-questions" class="primary" type="button" hidden>Add questions to worksheet</button>
       <button id="print" class="primary">Print</button>
     </div>
     <label id="title-field" hidden>Title: <input id="title-input" type="text"></label>
