@@ -22,7 +22,9 @@ body { margin: 0; }
 main { width: calc(100% - 2rem); margin: 0 auto; padding: 2rem 0 5rem; }
 #browser { max-width: var(--directory-width); margin-block: 1.25rem; padding: 0; }
 body:has(.worksheet-bar:not([hidden])) #browser { margin-bottom: 5rem; }
-body:has(.worksheet-bar:not([hidden])) #print-view { padding-bottom: 7rem; }
+@media screen and (max-width: 1049px) {
+  body:has(.worksheet-bar:not([hidden])) #print-view { padding-bottom: 7rem; }
+}
 .directory-document { border: 1px solid #617586; padding: 1.35rem clamp(.65rem, 3vw, 1.45rem) .9rem; }
 .database-dates { color: var(--muted); text-align: right; font-size: .63rem; line-height: 1.4; margin: -.85rem 0 .65rem; }
 .database-dates time { font-variant-numeric: tabular-nums; margin-left: .3em; }
@@ -170,10 +172,15 @@ button:disabled { cursor: default; opacity: .5; }
 .print-actions { display: flex; flex-direction: column; align-items: stretch; gap: .85rem; margin-bottom: .9rem; }
 .preview-nav { gap: 1.15rem; }
 #preview-context { margin: 0; font-size: .83rem; font-style: italic; flex: 1; min-width: 0; }
-.preview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1.1rem; }
+.preview-tools { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; align-items: center; column-gap: 1.1rem; min-height: 3rem; }
 .preview-controls { gap: .65rem; }
-#preview-worksheet-slot:empty, #preview-worksheet-slot:has(.worksheet-bar[hidden]) { display: none; }
-#preview-worksheet-slot .worksheet-bar { position: static; box-shadow: 0 2px 8px #18222b14; }
+#preview-worksheet-slot { position: relative; align-self: stretch; }
+#preview-worksheet-slot .worksheet-bar { position: absolute; inset: 50% 0 auto auto; transform: translateY(-50%); width: max-content; max-width: 100%; box-shadow: 0 2px 8px #18222b14; }
+@media screen and (max-width: 1049px) {
+  .preview-tools { grid-template-columns: minmax(0, 1fr); }
+  #preview-worksheet-slot { position: static; height: 0; }
+  #preview-worksheet-slot .worksheet-bar { position: fixed; inset: auto 1rem 1rem auto; transform: none; max-width: calc(100% - 2rem); }
+}
 .preview-list { position: relative; }
 .ordering-header { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: var(--ordering-width); padding: .15rem .3rem .5rem 0; }
 #shuffle-questions, #toggle-all-questions { display: inline-flex; gap: .22rem; align-items: center; justify-content: center; font-size: .72rem; padding: .19rem .30rem; line-height: 1.2; width: 100%; max-width: 100%; }
