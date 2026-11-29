@@ -772,7 +772,11 @@ function questionDetails(question) {
 
 function updateWorksheet() {
   byId("selection-count").textContent = `${selected.size} selected`;
-  byId("worksheet-bar").hidden = !selected.size;
+  const bar = byId("worksheet-bar");
+  const preview = !byId("print-view").hidden;
+  if (preview && byId("preview-worksheet-slot")) byId("preview-worksheet-slot").append(bar);
+  else if (bar.parentElement !== document.body) document.body.insertBefore(bar, picker);
+  bar.hidden = !selected.size;
   byId("worksheet").disabled = !selected.size || preparingPrint || refreshingPreview || Boolean(worksheetSession?.assembled && !byId("print-view").hidden);
   byId("clear").disabled = preparingPrint || refreshingPreview;
   const includedCategories = new Set([...selected.values()].map(({section, code, level}) => categoryKey(section, code, level)));
@@ -899,7 +903,8 @@ function pendingWorksheetIds(session) {
 function updatePrintCount(session) {
   const {selection, excluded} = session;
   const count = selection.size - excluded.size;
-  byId("print-selection-count").textContent = excluded.size ? `${count} of ${selection.size} selected` : "";
+  byId("print-selection-count").textContent = `${count} of ${selection.size} selected`;
+  byId("print").hidden = !session.assembled && selected.size > 0;
   byId("print").disabled = !count || refreshingPreview;
   const add = byId("add-preview-questions");
   if (add) {
@@ -919,6 +924,7 @@ function previewContext(session) {
 function worksheetItem(question, number, session, answerKey) {
   const item = element("section", "", "print-item");
   const id = question.question_id;
+  item.dataset.questionId = id;
   const controls = element("div", "", "print-item-controls");
   const label = element("label", "", "print-inclusion");
   const checkbox = element("input");
@@ -945,7 +951,53 @@ function worksheetItem(question, number, session, answerKey) {
     byId("question-detail-dialog").showModal();
     byId("close-question-detail").focus();
   });
-  controls.append(label, details);
+  const handle = element("button", "", "drag-handle");
+  handle.type = "button";
+  handle.draggable = true;
+  handle.disabled = session.order.length < 2;
+  handle.setAttribute("aria-label", `Reorder question ${number}; use up or down arrow keys`);
+  handle.title = "Drag to reorder, or use up/down arrow keys";
+  handle.addEventListener("dragstart", (event) => {
+    if (worksheetSession !== session || preparingPrint || refreshingPreview) {
+      event.preventDefault();
+      return;
+    }
+    dragState = {session, id};
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
+    if (event.dataTransfer.setDragImage) event.dataTransfer.setDragImage(item, 15, 15);
+    item.classList.add("is-dragging");
+  });
+  handle.addEventListener("dragend", clearDragState);
+  handle.addEventListener("keydown", (event) => {
+    if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const index = session.order.indexOf(id);
+    const target = index + (event.key === "ArrowUp" ? -1 : 1);
+    if (target >= 0 && target < session.order.length) {
+      movePreviewQuestion(session, id, session.order[target], target > index, true);
+    }
+  });
+  item.addEventListener("dragover", (event) => {
+    if (dragState?.session !== session || dragState.id === id || refreshingPreview) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    clearDropIndicators();
+    const rect = item.getBoundingClientRect();
+    item.classList.add(event.clientY < rect.top + rect.height / 2 ? "drop-before" : "drop-after");
+  });
+  item.addEventListener("dragleave", (event) => {
+    if (!event.relatedTarget || !item.contains(event.relatedTarget)) item.classList.remove("drop-before", "drop-after");
+  });
+  item.addEventListener("drop", (event) => {
+    if (dragState?.session !== session) return;
+    event.preventDefault();
+    const from = dragState.id;
+    const rect = item.getBoundingClientRect();
+    clearDragState();
+    movePreviewQuestion(session, from, id, event.clientY >= rect.top + rect.height / 2);
+  });
+  controls.append(handle, label, details);
   item.append(controls, questionContent(question, answerKey));
   return item;
 }
@@ -969,6 +1021,61 @@ let worksheetSession;
 let printingAnswers;
 let preparingPrint = false;
 let refreshingPreview = false;
+let dragState;
+
+function clearDropIndicators() {
+  for (const item of byId("print-questions").querySelectorAll(".drop-before, .drop-after")) {
+    item.classList.remove("drop-before", "drop-after");
+  }
+}
+function clearDragState() {
+  dragState = undefined;
+  clearDropIndicators();
+  for (const item of byId("print-questions").querySelectorAll(".is-dragging")) item.classList.remove("is-dragging");
+}
+function reorderedQuestions(order, from, target, after) {
+  if (from === target || !order.includes(from) || !order.includes(target)) return order;
+  const next = order.filter((id) => id !== from);
+  next.splice(next.indexOf(target) + Number(after), 0, from);
+  return next;
+}
+function saveWorksheetOrder(session) {
+  if (!session.assembled) return;
+  for (const id of session.order) {
+    if (!selected.has(id)) continue;
+    const category = selected.get(id);
+    selected.delete(id);
+    selected.set(id, category);
+  }
+}
+async function movePreviewQuestion(session, from, target, after, focus = false) {
+  if (session !== worksheetSession || preparingPrint || refreshingPreview) return;
+  const next = reorderedQuestions(session.order, from, target, after);
+  if (next.every((id, index) => id === session.order[index])) return;
+  const previous = session.order;
+  refreshingPreview = true;
+  updateWorksheet();
+  updatePrintCount(session);
+  byId("shuffle-questions").disabled = byId("switch-print").disabled = true;
+  session.order = next;
+  try {
+    await renderPrint(session, printingAnswers);
+    saveWorksheetOrder(session);
+    if (focus) {
+      const row = [...byId("print-questions").children].find((item) => item.dataset.questionId === from);
+      row?.querySelector(".drag-handle")?.focus();
+    }
+  } catch (error) {
+    session.order = previous;
+    showError(error);
+  } finally {
+    refreshingPreview = false;
+    byId("switch-print").disabled = false;
+    byId("shuffle-questions").disabled = session.order.length < 2;
+    updateWorksheet();
+    updatePrintCount(session);
+  }
+}
 async function printSelection(selection, answers, requestedBy) {
   if (preparingPrint || refreshingPreview || !selection.size) return;
   preparingPrint = true;
@@ -991,6 +1098,8 @@ async function printSelection(selection, answers, requestedBy) {
     if (returnTo !== origin) return;
     worksheetSession = session;
     printingAnswers = answers;
+    const titleOption = byId("preview-title-option");
+    if (titleOption) titleOption.hidden = !session.assembled;
     const context = byId("preview-context");
     if (context) context.textContent = previewContext(session);
     byId("switch-print").hidden = false;
@@ -1073,6 +1182,7 @@ byId("select-questions").addEventListener("click", (event) => {
 });
 function backToDatabase() {
   if (preparingPrint || refreshingPreview) return;
+  clearDragState();
   byId("browser").hidden = false;
   byId("print-view").hidden = true;
   worksheetSession = undefined;
@@ -1118,6 +1228,7 @@ byId("shuffle-questions")?.addEventListener("click", async () => {
   session.order = order;
   try {
     await renderPrint(session, printingAnswers);
+    saveWorksheetOrder(session);
   } catch (error) {
     session.order = previous;
     showError(error);
