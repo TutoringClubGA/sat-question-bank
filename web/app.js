@@ -773,6 +773,8 @@ function questionDetails(question) {
 function updateWorksheet() {
   byId("selection-count").textContent = `${selected.size} selected`;
   byId("worksheet-bar").hidden = !selected.size;
+  byId("worksheet").disabled = !selected.size || preparingPrint || refreshingPreview || Boolean(worksheetSession?.assembled && !byId("print-view").hidden);
+  byId("clear").disabled = preparingPrint || refreshingPreview;
   const includedCategories = new Set([...selected.values()].map(({section, code, level}) => categoryKey(section, code, level)));
   for (const {button, key, answers} of directoryLinks) {
     if (answers) continue;
@@ -890,10 +892,28 @@ function updatePrintTitle() {
   byId("print-title").hidden = !included || !title;
 }
 
-function updatePrintCount({selection, excluded}) {
+function pendingWorksheetIds(session) {
+  return session.order.filter((id) => !session.excluded.has(id) && !selected.has(id));
+}
+
+function updatePrintCount(session) {
+  const {selection, excluded} = session;
   const count = selection.size - excluded.size;
   byId("print-selection-count").textContent = excluded.size ? `${count} of ${selection.size} selected` : "";
-  byId("print").disabled = !count;
+  byId("print").disabled = !count || refreshingPreview;
+  const add = byId("add-preview-questions");
+  if (add) {
+    add.hidden = session.assembled;
+    const pending = pendingWorksheetIds(session).length;
+    add.textContent = `Add ${questionCount(pending)} to worksheet`;
+    add.disabled = !pending || refreshingPreview;
+  }
+}
+
+function previewContext(session) {
+  if (session.assembled) return "Worksheet preview";
+  const category = session.selection.values().next().value;
+  return [category?.section, category?.domain, category?.skill, difficulty[category?.level]].filter(Boolean).join(" · ");
 }
 
 function worksheetItem(question, number, session, answerKey) {
@@ -948,8 +968,9 @@ let returnTo;
 let worksheetSession;
 let printingAnswers;
 let preparingPrint = false;
+let refreshingPreview = false;
 async function printSelection(selection, answers, requestedBy) {
-  if (preparingPrint || !selection.size) return;
+  if (preparingPrint || refreshingPreview || !selection.size) return;
   preparingPrint = true;
   const origin = active?.anchor ?? requestedBy;
   returnTo = origin;
@@ -965,11 +986,13 @@ async function printSelection(selection, answers, requestedBy) {
     byId("include-title").checked = false;
     byId("title-input").value = [...new Set([...selection.values()].map(({skill}) => skill))].join(", ");
     updatePrintTitle();
-    const session = {selection, excluded: new Set(), order: [...selection.keys()]};
+    const session = {selection, excluded: new Set(), order: [...selection.keys()], assembled: requestedBy.id === "worksheet"};
     await renderPrint(session, answers);
     if (returnTo !== origin) return;
     worksheetSession = session;
     printingAnswers = answers;
+    const context = byId("preview-context");
+    if (context) context.textContent = previewContext(session);
     byId("switch-print").hidden = false;
     const shuffle = byId("shuffle-questions");
     if (shuffle) shuffle.disabled = selection.size < 2;
@@ -990,7 +1013,7 @@ async function printSelection(selection, answers, requestedBy) {
     }
   } finally {
     preparingPrint = false;
-    controls.forEach((button) => { button.disabled = false; });
+    updateWorksheet();
   }
 }
 
@@ -1048,17 +1071,40 @@ byId("add-questions").addEventListener("click", () => {
 byId("select-questions").addEventListener("click", (event) => {
   if (active) printSelection(selectionFor(active.category, active.ids), active.answers, event.currentTarget);
 });
-byId("clear").addEventListener("click", () => { selected.clear(); updateWorksheet(); });
-byId("worksheet").addEventListener("click", (event) => printSelection(new Map(selected), false, event.currentTarget));
-byId("back").addEventListener("click", () => {
+function backToDatabase() {
+  if (preparingPrint || refreshingPreview) return;
   byId("browser").hidden = false;
   byId("print-view").hidden = true;
-  returnTo?.focus();
+  worksheetSession = undefined;
+  updateWorksheet();
+  if (returnTo && !returnTo.closest("[hidden]")) returnTo.focus();
+  else byId("filter-release").focus();
+}
+byId("clear").addEventListener("click", () => {
+  if (preparingPrint || refreshingPreview) return;
+  selected.clear();
+  if (!byId("print-view").hidden && worksheetSession?.assembled) backToDatabase();
+  else {
+    updateWorksheet();
+    if (!byId("print-view").hidden && worksheetSession) updatePrintCount(worksheetSession);
+  }
 });
+byId("worksheet").addEventListener("click", (event) => printSelection(new Map(selected), false, event.currentTarget));
+byId("add-preview-questions")?.addEventListener("click", () => {
+  const session = worksheetSession;
+  if (!session || session.assembled || refreshingPreview || preparingPrint) return;
+  for (const id of pendingWorksheetIds(session)) selected.set(id, session.selection.get(id));
+  updateWorksheet();
+  updatePrintCount(session);
+});
+byId("back").addEventListener("click", backToDatabase);
 byId("include-title").addEventListener("change", updatePrintTitle);
 byId("shuffle-questions")?.addEventListener("click", async () => {
   const session = worksheetSession;
-  if (!session || session.selection.size < 2) return;
+  if (!session || refreshingPreview || preparingPrint || session.selection.size < 2) return;
+  refreshingPreview = true;
+  updateWorksheet();
+  updatePrintCount(session);
   const button = byId("shuffle-questions");
   const switchButton = byId("switch-print");
   button.disabled = switchButton.disabled = byId("print").disabled = true;
@@ -1076,22 +1122,34 @@ byId("shuffle-questions")?.addEventListener("click", async () => {
     session.order = previous;
     showError(error);
   } finally {
+    refreshingPreview = false;
     button.disabled = switchButton.disabled = false;
+    updateWorksheet();
     updatePrintCount(session);
   }
 });
 byId("title-input").addEventListener("input", updatePrintTitle);
 byId("switch-print").addEventListener("click", async (event) => {
+  const session = worksheetSession;
+  if (!session || preparingPrint || refreshingPreview) return;
+  refreshingPreview = true;
+  updateWorksheet();
+  updatePrintCount(session);
   const button = event.currentTarget;
   button.disabled = true;
   const shuffle = byId("shuffle-questions");
   if (shuffle) shuffle.disabled = true;
   try {
-    await renderPrint(worksheetSession, !printingAnswers);
+    await renderPrint(session, !printingAnswers);
     printingAnswers = !printingAnswers;
+  } catch (error) {
+    showError(error);
   } finally {
+    refreshingPreview = false;
     button.disabled = false;
-    if (shuffle) shuffle.disabled = worksheetSession.selection.size < 2;
+    if (shuffle) shuffle.disabled = session.selection.size < 2;
+    updateWorksheet();
+    updatePrintCount(session);
   }
 });
 byId("print").addEventListener("click", () => window.print());
@@ -1163,8 +1221,10 @@ function sectionFromUrl() {
 function openSection(id) {
   closePicker(false);
   returnTo = undefined;
+  worksheetSession = undefined;
   byId("print-view").hidden = true;
   byId("browser").hidden = false;
+  updateWorksheet();
   showSection(id);
 }
 
