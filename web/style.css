@@ -21,7 +21,8 @@ body { margin: 0; }
 .app-version a { pointer-events: auto; }
 main { width: calc(100% - 2rem); margin: 0 auto; padding: 2rem 0 5rem; }
 #browser { max-width: var(--directory-width); margin-block: 1.25rem; padding: 0; }
-#browser:has(.worksheet-bar:not([hidden])) { margin-bottom: 5rem; }
+body:has(.worksheet-bar:not([hidden])) #browser { margin-bottom: 5rem; }
+body:has(.worksheet-bar:not([hidden])) #print-view { padding-bottom: 7rem; }
 .directory-document { border: 1px solid #617586; padding: 1.35rem clamp(.65rem, 3vw, 1.45rem) .9rem; }
 .database-dates { color: var(--muted); text-align: right; font-size: .63rem; line-height: 1.4; margin: -.85rem 0 .65rem; }
 .database-dates time { font-variant-numeric: tabular-nums; margin-left: .3em; }
@@ -167,6 +168,7 @@ button:disabled { cursor: default; opacity: .5; }
 
 #print-view { width: min(100% - 2rem, 8.5in); }
 .print-actions { justify-content: space-between; margin-bottom: 1.4rem; }
+#preview-context { margin: 0 0 .55rem; font-size: .78rem; }
 .title-option { display: flex; align-items: center; gap: .3rem; font-size: .9rem; cursor: pointer; }
 #title-field { flex-basis: 100%; display: flex; align-items: center; gap: .55rem; }
 #title-input { flex: 1; min-width: 0; padding-inline: .5rem; border: 1px solid var(--line); border-radius: 4px; }
@@ -199,10 +201,10 @@ button:disabled { cursor: default; opacity: .5; }
 }
 @page { size: letter; margin: .62in; }
 @media print {
-  .app-version, #browser, #picker, .print-actions, #question-detail-dialog, #checklist-dialog, .print-item.is-excluded,
+  .app-version, #browser, #picker, .print-actions, #preview-context, #worksheet-bar, #question-detail-dialog, #checklist-dialog, .print-item.is-excluded,
   .print-inclusion, .question-detail-link { display: none !important; }
   #question-detail-dialog::backdrop { display: none; }
-  #print-view { width: 100%; margin: 0; padding: 0; }
+  #print-view, body:has(.worksheet-bar:not([hidden])) #print-view { width: 100%; margin: 0; padding: 0; }
   body { color: black; font: 12pt Georgia, serif; }
   #print-questions { counter-reset: printed-question; }
   .print-item { break-inside: avoid; grid-template-columns: 1.45em minmax(0, 1fr); gap: .65em; margin-top: 0; }
