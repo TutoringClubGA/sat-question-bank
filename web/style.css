@@ -176,7 +176,9 @@ button:disabled { cursor: default; opacity: .5; }
 #preview-worksheet-slot .worksheet-bar { position: static; box-shadow: 0 2px 8px #18222b14; }
 .preview-list { position: relative; }
 .ordering-header { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: var(--ordering-width); padding: .15rem .3rem .5rem 0; }
-#shuffle-questions { display: inline-flex; gap: .24rem; align-items: center; justify-content: center; font-size: .79rem; padding: .24rem .40rem; line-height: 1.2; }
+#shuffle-questions, #toggle-all-questions { display: inline-flex; gap: .22rem; align-items: center; justify-content: center; font-size: .72rem; padding: .19rem .30rem; line-height: 1.2; max-width: 100%; }
+#toggle-all-questions { white-space: nowrap; }
+#shuffle-questions svg { flex: none; width: 13px; height: 13px; }
 #print-selection-count { font-size: .64rem; text-align: center; }
 #print-questions { position: relative; }
 .drag-handle { display: inline-grid; place-items: center; width: .85rem; height: 1.15rem; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: grab; grid-row: 1 / span 2; align-self: start; }
