@@ -166,13 +166,39 @@ button:disabled { cursor: default; opacity: .5; }
 .question .choice p { margin: 0 0 .3em; }
 .answer-line { display: block; width: 8rem; height: 2rem; border-bottom: 1px solid #969696; }
 
-#print-view { width: min(100% - 2rem, 8.5in); }
-.print-actions { justify-content: space-between; margin-bottom: 1.4rem; }
-#preview-context { margin: 0 0 .55rem; font-size: .78rem; }
+#print-view { width: min(100% - 2rem, 1100px); --ordering-width: 5.2rem; }
+.print-actions { display: flex; flex-direction: column; align-items: stretch; gap: .85rem; margin-bottom: .9rem; }
+.preview-nav { gap: 1.15rem; }
+#preview-context { margin: 0; font-size: .83rem; flex: 1; min-width: 0; }
+.preview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1.1rem; }
+.preview-controls { gap: .65rem; }
+#preview-worksheet-slot:empty, #preview-worksheet-slot:has(.worksheet-bar[hidden]) { display: none; }
+#preview-worksheet-slot .worksheet-bar { position: static; box-shadow: 0 2px 8px #18222b14; }
+.preview-list { position: relative; }
+.ordering-header { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: var(--ordering-width); padding: .15rem .3rem .5rem 0; }
+#shuffle-questions { display: inline-flex; gap: .24rem; align-items: center; justify-content: center; font-size: .70rem; padding: .19rem .32rem; line-height: 1.2; }
+#print-selection-count { font-size: .64rem; text-align: center; }
+#print-questions { position: relative; }
+.drag-handle { display: inline-grid; place-items: center; width: .85rem; height: 1.15rem; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: grab; grid-row: 1 / span 2; align-self: start; }
+.drag-handle::before { content: ""; width: 10px; height: 14px; background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / 5px 5px; }
+.drag-handle:active { cursor: grabbing; }
+.print-item.is-dragging { opacity: .45; }
+.print-item.drop-before { box-shadow: 0 -2px 0 var(--blue); }
+.print-item.drop-after { box-shadow: 0 2px 0 var(--blue); }
+@media screen {
+  .preview-list::before { content: ""; position: absolute; left: var(--ordering-width); top: 0; bottom: 0; border-left: 1px solid #e5e9ec; pointer-events: none; }
+  .print-item-controls { display: grid; grid-template-columns: .85rem minmax(0, 1fr); align-content: start; column-gap: .35rem; padding-right: .35rem; }
+  .print-item-controls .question-detail-link { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 540px) {
+  #print-view { --ordering-width: 4.35rem; }
+  .preview-nav { gap: .5rem; }
+  #preview-context { flex-basis: 100%; }
+}
 .title-option { display: flex; align-items: center; gap: .3rem; font-size: .9rem; cursor: pointer; }
 #title-field { flex-basis: 100%; display: flex; align-items: center; gap: .55rem; }
 #title-input { flex: 1; min-width: 0; padding-inline: .5rem; border: 1px solid var(--line); border-radius: 4px; }
-.print-item { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: .55em; margin: .8em 0 1.35em; }
+.print-item { display: grid; grid-template-columns: var(--ordering-width) minmax(0, 1fr); gap: 1rem; margin: .8em 0 1.35em; }
 .print-inclusion { display: flex; align-items: center; gap: .3em; cursor: pointer; }
 .print-inclusion input { margin: 0; }
 .question-detail-link { font-size: .75rem; }
@@ -202,10 +228,11 @@ button:disabled { cursor: default; opacity: .5; }
 @page { size: letter; margin: .62in; }
 @media print {
   .app-version, #browser, #picker, .print-actions, #preview-context, #worksheet-bar, #question-detail-dialog, #checklist-dialog, .print-item.is-excluded,
-  .print-inclusion, .question-detail-link { display: none !important; }
+  .print-inclusion, .question-detail-link, .ordering-header, .drag-handle { display: none !important; }
   #question-detail-dialog::backdrop { display: none; }
   #print-view, body:has(.worksheet-bar:not([hidden])) #print-view { width: 100%; margin: 0; padding: 0; }
   body { color: black; font: 12pt Georgia, serif; }
+  .preview-list::before { display: none; }
   #print-questions { counter-reset: printed-question; }
   .print-item { break-inside: avoid; grid-template-columns: 1.45em minmax(0, 1fr); gap: .65em; margin-top: 0; }
   .print-item-controls::before { counter-increment: printed-question; content: counter(printed-question) "."; font-weight: bold; }
