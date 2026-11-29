@@ -169,14 +169,14 @@ button:disabled { cursor: default; opacity: .5; }
 #print-view { width: min(100% - 2rem, 1100px); --ordering-width: 5.2rem; }
 .print-actions { display: flex; flex-direction: column; align-items: stretch; gap: .85rem; margin-bottom: .9rem; }
 .preview-nav { gap: 1.15rem; }
-#preview-context { margin: 0; font-size: .83rem; flex: 1; min-width: 0; }
+#preview-context { margin: 0; font-size: .83rem; font-style: italic; flex: 1; min-width: 0; }
 .preview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1.1rem; }
 .preview-controls { gap: .65rem; }
 #preview-worksheet-slot:empty, #preview-worksheet-slot:has(.worksheet-bar[hidden]) { display: none; }
 #preview-worksheet-slot .worksheet-bar { position: static; box-shadow: 0 2px 8px #18222b14; }
 .preview-list { position: relative; }
 .ordering-header { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: var(--ordering-width); padding: .15rem .3rem .5rem 0; }
-#shuffle-questions { display: inline-flex; gap: .24rem; align-items: center; justify-content: center; font-size: .70rem; padding: .19rem .32rem; line-height: 1.2; }
+#shuffle-questions { display: inline-flex; gap: .24rem; align-items: center; justify-content: center; font-size: .79rem; padding: .24rem .40rem; line-height: 1.2; }
 #print-selection-count { font-size: .64rem; text-align: center; }
 #print-questions { position: relative; }
 .drag-handle { display: inline-grid; place-items: center; width: .85rem; height: 1.15rem; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: grab; grid-row: 1 / span 2; align-self: start; }
