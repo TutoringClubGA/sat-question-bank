@@ -771,7 +771,7 @@ function questionDetails(question) {
 }
 
 function updateWorksheet() {
-  byId("selection-count").textContent = `${selected.size} selected`;
+  byId("selection-count").textContent = `${selected.size} total`;
   const bar = byId("worksheet-bar");
   const preview = !byId("print-view").hidden;
   if (preview && byId("preview-worksheet-slot")) byId("preview-worksheet-slot").append(bar);
