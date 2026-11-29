@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAT Practice Question Bank Database</title>
-<link rel="stylesheet" href="./style.css?v=1.23">
-<script src="./app.js?v=1.23" defer></script>
+<link rel="stylesheet" href="./style.css?v=1.24">
+<script src="./app.js?v=1.24" defer></script>
 </head>
 <body>
-<small class="app-version">v1.23 <a href="https://github.com/TutoringClubGA/sat-question-bank">Link to repo</a></small>
+<small class="app-version">v1.24 <a href="https://github.com/TutoringClubGA/sat-question-bank">Link to repo</a></small>
 <main id="browser">
   <nav class="section-switcher" aria-label="SAT question bank">
     <button type="button" aria-controls="reading-writing" aria-pressed="true">Reading &amp; Writing</button>
@@ -99,23 +99,30 @@
   </div>
 </section>
 <main id="print-view" hidden>
-  <p id="preview-context" class="meta"></p>
   <div class="print-actions">
-    <div class="toolbar">
+    <div class="preview-nav toolbar">
       <button id="back">Back to database</button>
-      <button id="switch-print">Switch to answer key</button>
-      <button id="shuffle-questions" type="button">Shuffle questions</button>
-      <label class="title-option"><input id="include-title" type="checkbox"> Include title</label>
+      <p id="preview-context" class="meta"></p>
     </div>
-    <div class="toolbar">
-      <span id="print-selection-count" class="meta" role="status"></span>
-      <button id="add-preview-questions" class="primary" type="button" hidden>Add questions to worksheet</button>
-      <button id="print" class="primary">Print</button>
+    <div class="preview-tools">
+      <div class="toolbar preview-controls">
+        <button id="switch-print">Switch to answer key</button>
+        <button id="add-preview-questions" class="primary" type="button" hidden>Add questions to worksheet</button>
+        <label id="preview-title-option" class="title-option" hidden><input id="include-title" type="checkbox"> Include title</label>
+        <button id="print" class="primary">Print</button>
+      </div>
+      <div id="preview-worksheet-slot"></div>
     </div>
     <label id="title-field" hidden>Title: <input id="title-input" type="text"></label>
   </div>
   <p id="print-title" hidden></p>
-  <div id="print-questions"></div>
+  <div class="preview-list">
+    <div class="ordering-header">
+      <button id="shuffle-questions" type="button" aria-label="Shuffle questions" title="Shuffle questions"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h2c4 0 4 8 8 8h2m-3-3 3 3-3 3M2 12h2c4 0 4-8 8-8h2m-3-3 3 3-3 3"/></svg> Shuffle</button>
+      <span id="print-selection-count" class="meta" role="status"></span>
+    </div>
+    <div id="print-questions"></div>
+  </div>
 </main>
 <div id="checklist-pages" hidden></div>
 <dialog id="checklist-dialog" aria-labelledby="checklist-dialog-title">
