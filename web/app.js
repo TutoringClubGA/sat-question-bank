@@ -776,8 +776,9 @@ function updateWorksheet() {
   const preview = !byId("print-view").hidden;
   if (preview && byId("preview-worksheet-slot")) byId("preview-worksheet-slot").append(bar);
   else if (bar.parentElement !== document.body) document.body.insertBefore(bar, picker);
-  bar.hidden = !selected.size;
-  byId("worksheet").disabled = !selected.size || preparingPrint || refreshingPreview || Boolean(worksheetSession?.assembled && !byId("print-view").hidden);
+  const finalPreview = preview && Boolean(worksheetSession?.assembled);
+  bar.hidden = !selected.size || finalPreview;
+  byId("worksheet").disabled = !selected.size || preparingPrint || refreshingPreview || finalPreview;
   byId("clear").disabled = preparingPrint || refreshingPreview;
   const includedCategories = new Set([...selected.values()].map(({section, code, level}) => categoryKey(section, code, level)));
   for (const {button, key, answers} of directoryLinks) {
