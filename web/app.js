@@ -948,6 +948,33 @@ function worksheetItem(question, number, session, answerKey) {
   });
   label.append(checkbox, element("strong", `${number}.`, "preview-number"));
 
+  const answer = element("button", "Answer", "text-link question-detail-link");
+  answer.type = "button";
+  answer.disabled = !Array.isArray(question.correct_answers) ||
+    !question.correct_answers.some((value) => String(value ?? "").trim());
+  answer.setAttribute("aria-label", answer.disabled ? `Answer unavailable for question ${number}` : `Answer for question ${number}`);
+  answer.title = answer.disabled ? "No answer available" : "View answer";
+  if (answer.disabled) answer.style.color = "var(--muted)";
+  else {
+    answer.setAttribute("aria-haspopup", "dialog");
+    answer.setAttribute("aria-controls", "question-detail-dialog");
+    answer.addEventListener("click", () => {
+      byId("question-detail-title").textContent = `Question ${number} answer`;
+      const content = questionContent(question, true);
+      for (const option of question.answer_options ?? []) {
+        if (!question.correct_answers.some((value) => String(value).trim().toUpperCase() === String(option.id).toUpperCase())) continue;
+        const choice = element("div", "", "choice");
+        const body = element("div");
+        choice.append(element("span", `${option.id}.`), body);
+        appendMarkup(body, option.content);
+        content.append(choice);
+      }
+      byId("question-detail-content").replaceChildren(content);
+      byId("question-detail-dialog").showModal();
+      byId("close-question-detail").focus();
+    });
+  }
+
   const details = element("button", "Details", "text-link question-detail-link");
   details.type = "button";
   details.setAttribute("aria-label", `Details for question ${number}`);
@@ -1005,7 +1032,7 @@ function worksheetItem(question, number, session, answerKey) {
     clearDragState();
     movePreviewQuestion(session, from, id, event.clientY >= rect.top + rect.height / 2);
   });
-  controls.append(handle, label, details);
+  controls.append(handle, label, answer, details);
   item.append(controls, questionContent(question, answerKey));
   return item;
 }
@@ -1377,3 +1404,4 @@ loadReleaseRows().catch((error) => {
   byId("release-summary").textContent = "Release filters unavailable";
   showError(error);
 });
+
