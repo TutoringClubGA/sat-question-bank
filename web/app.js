@@ -1032,7 +1032,9 @@ function worksheetItem(question, number, session, answerKey) {
     clearDragState();
     movePreviewQuestion(session, from, id, event.clientY >= rect.top + rect.height / 2);
   });
-  controls.append(handle, label, answer, details);
+  controls.append(handle, label);
+  if (!answerKey) controls.append(answer);
+  controls.append(details);
   item.append(controls, questionContent(question, answerKey));
   return item;
 }
