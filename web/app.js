@@ -384,7 +384,9 @@ function renderAdditions(content, additions) {
   }
 }
 
+let summaryQuestionTotal = 0;
 function updateReleaseFilter(state, ids) {
+  summaryQuestionTotal = new Set(state.rows.map(({question_id}) => question_id)).size;
   const {chosen, range} = state;
   if (!chosen.size && !range) {
     releaseFilter = undefined;
@@ -396,7 +398,7 @@ function updateReleaseFilter(state, ids) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(row.question_id);
     }
-    releaseFilter = {chosen, range, groups, ...releaseMonthSummaries(state)};
+    releaseFilter = {chosen, range, groups, total: ids.size, ...releaseMonthSummaries(state)};
   }
   renderReleaseFilter();
 }
@@ -452,7 +454,9 @@ function renderReleaseFilter() {
   byId("clear-release").hidden = !filtered;
   const summary = byId("release-summary");
   const months = releaseFilter?.summary;
-  summary.textContent = months ? `Showing ${months}` : "No release filter";
+  const count = releaseFilter?.total ?? summaryQuestionTotal;
+  const scope = releaseFilter ? (months ? `Showing ${months}` : "Selected releases") : "All releases";
+  summary.textContent = `${scope} (${questionCount(count)})`;
   summary.title = months ? summary.textContent : "";
 }
 
